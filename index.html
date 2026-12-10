@@ -581,7 +581,7 @@ function draftStarted(m){                // 임시저장본에 응답이 하나�
   const d = loadDraft(m); if (!d) return false;
   return Object.values(d.answers || {}).some(sec => Object.keys(sec || {}).length > 0);
 }
-const progressText = m => { const n = draftProgress(m); return n ? `응답 중 · ${n}/${N_STEPS}단계 완료` : draftStarted(m) ? "응답 중 · 1단계 진행" : "미응답"; };
+const progressText = m => { const n = draftProgress(m); return n ? `응답 중(${n}/${N_STEPS} 완료)` : draftStarted(m) ? "응답 중(1단계 진행)" : "미응답"; };
 
 // 품목을 골라 설문 시작. 임시저장본이 있으면 이어서, 이미 제출한 품목이면 제출본을 불러와 검토·수정
 function startMineral(name){
@@ -643,7 +643,7 @@ function renderMineralBar(){
       const parts = list.map(x => isDone(x.name) ? `✓ ${x.name}` : draftStarted(x.name) ? `${x.name} 응답 중(${draftProgress(x.name)}/${N_STEPS})` : null).filter(Boolean);
       const inProg = list.find(x => !isDone(x.name) && draftStarted(x.name));
       el.hidden = false;
-      el.innerHTML = `<span class="lbl">${esc(account.name)} 님 진행 상황</span><span class="prog">${parts.length ? parts.map(esc).join(" · ") : `아직 응답한 ${SUBJ}이 없습니다`}</span>` +
+      el.innerHTML = `<span class="lbl">${esc(account.name)} 님 진행 상황</span><span class="prog">${parts.length ? parts.map(esc).join(", ") : `아직 응답한 ${SUBJ}이 없습니다`}</span>` +
         (inProg ? `<button class="ghost small inv" onclick="startMineral('${esc(inProg.name)}')">${esc(inProg.name)} 이어서 응답 ›</button>` : "");
       return;
     }
@@ -793,7 +793,7 @@ function authCardHTML(){
       </div>
       <div id="authMsg"></div>
       <div class="nav"><span class="note">비밀번호를 잊으셨으면 설문 담당자에게 연락해 주세요.</span>
-        <button class="primary" onclick="enter()">시작 · 이어서 응답</button></div>
+        <button class="primary" onclick="enter()">시작 또는 이어서 진행</button></div>
     </section>`;
   }
   const notice = state.notice ? `<div class="cr-box warn slim" style="margin:0 0 12px">${esc(state.notice)}</div>` : "";
@@ -813,7 +813,7 @@ function mineralCardsHTML(){
   const cards = list.map(m => {
     const done = isDone(m.name), editing = done && !!localEdits[m.name], started = !done && draftStarted(m.name), cur = state.mineral === m.name;
     const rev = done && account.done[m.name].revision > 1 ? ` (${account.done[m.name].revision}차 제출)` : "";
-    const status = done ? (editing ? `제출 완료${rev} · 수정 중(미제출)` : `제출 완료${rev}`) : progressText(m.name);
+    const status = done ? (editing ? `제출 완료${rev}, 수정 중(미제출)` : `제출 완료${rev}`) : progressText(m.name);
     const action = done ? (editing ? "수정 이어서" : "검토 및 수정") : started ? "이어서 응답" : "평가 시작";
     const cls = ["mineral", done ? "done" : "", cur ? "cur" : ""].join(" ").trim();
     return `<button type="button" class="${cls}" onclick="startMineral('${esc(m.name)}')">
@@ -959,7 +959,7 @@ function printAllHTML(data){
     <h1>${esc(CONFIG.title)}</h1>
     <p>${esc(CONFIG.organization)}</p>
     <table class="meta"><tr><td>소속</td><td>${esc(data.affiliation || "")}</td><td>이름</td><td>${esc(data.name || "")}</td></tr>
-    <tr><td>평가 ${SUBJ}</td><td>${present.map(esc).join(" · ")} (${present.length}종)</td><td>출력 시각</td><td>${esc(when)}</td></tr></table>`;
+    <tr><td>평가 ${SUBJ}</td><td>${present.map(esc).join(", ")} (${present.length}종)</td><td>출력 시각</td><td>${esc(when)}</td></tr></table>`;
 
   // 1) 요약: 지표 × 광물 종합 가중치
   html += `<h2>요약: ${SUBJ}별 종합 가중치</h2>`;
